@@ -1,0 +1,252 @@
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+\usepackage[a4paper, margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{parskip}
+\usepackage{setspace}
+
+
+% Header/footer matching chapter 1 original style
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\textit{Internship Report -- Algeria Telecom}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% No header on chapter opening page
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.4pt}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\begin{document}
+
+% -------------------------------------------------------
+\chapter{Presentation of the Host Organization and the Project}
+% -------------------------------------------------------
+
+This chapter presents the host organization in which our internship took
+place, namely Algeria Telecom, as well as the project we worked on: the
+design of an automatic translation system from the Algerian dialect
+(Darija) into French and English.
+
+% -------------------------------------------------------
+\section{Presentation of the Host Organization: Algeria Telecom}
+% -------------------------------------------------------
+
+\subsection{History and Creation}
+
+Algeria Telecom is a public telecommunications operator in Algeria,
+established in 2003 following the restructuring of the postal and
+telecommunications sector. Its creation stems from Law No.\ 2000-03 of
+August 5, 2000, laying down general rules governing postal services and
+telecommunications, which led to the separation between postal activities
+(Algeria Post) and telecommunications activities (Algeria Telecom).
+
+Algeria Telecom is a joint-stock company (SPA) whose capital is entirely
+held by the Algerian State. It operates under the supervision of the
+Ministry of Post and Telecommunications.
+
+% -- Figure 1.1 --
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=0.85\textwidth]{headquarters.png}
+  \caption{Headquarters of Algeria Telecom, Algiers}
+  \label{fig:hq}
+\end{figure}
+
+\subsection{Company Profile}
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{>{\bfseries}p{4cm} p{9cm}}
+\toprule
+\textbf{Field} & \textbf{Information} \\
+\midrule
+Company Name    & Algeria Telecom --- SPA \\
+\addlinespace
+Legal Form      & Joint-Stock Company (SPA) \\
+\addlinespace
+Year of Creation & 2003 \\
+\addlinespace
+Headquarters    & Route Nationale No.5, Cinq Maisons, Mohammadia, Algiers \\
+\addlinespace
+Sector          & Telecommunications and Digital Services \\
+\addlinespace
+Workforce       & More than 12,000 employees \\
+\addlinespace
+Share Capital   & Entirely held by the Algerian State \\
+\addlinespace
+Website         & \url{www.algerietelecom.dz} \\
+\bottomrule
+\end{tabular}
+\caption{Company profile of Algeria Telecom}
+\label{tab:profile}
+\end{table}
+
+\subsection{Missions and Activities}
+
+Algeria Telecom's main missions include:
+
+\begin{itemize}
+  \item Providing fixed-line telephone services across the entire national
+        territory.
+  \item Deploying and operating high-speed and very high-speed broadband
+        networks (ADSL, FTTH fiber optics).
+  \item Ensuring national and international connectivity through wired and
+        submarine cable infrastructures.
+  \item Developing cloud services and digital solutions for businesses and
+        public administrations.
+  \item Contributing to the national digitalization program and the
+        development of the information society.
+\end{itemize}
+
+\subsection{Subsidiaries and Brands}
+
+Algeria Telecom comprises several complementary entities and subsidiaries:
+
+\begin{itemize}
+  \item \textbf{Mobilis}: a subsidiary specializing in mobile telephony,
+        one of the three GSM/3G/4G operators in the country.
+  \item \textbf{EEPAD}: a former subsidiary dedicated to Internet services
+        for businesses.
+  \item \textbf{Djaweb}: a general public Internet portal and online
+        services platform.
+\end{itemize}
+
+\subsection{Infrastructure and Coverage}
+
+Algeria Telecom operates a large-scale telecommunications network covering
+all of the country's wilayas (provinces). The national fiber optic network
+spans tens of thousands of kilometers, and the company is actively pursuing
+the deployment of fiber-to-the-home (FTTH) in major urban areas, aiming to
+offer very high-speed connections to both residential and business customers.
+
+\subsection{Organizational Structure}
+
+Algeria Telecom is organized into several central and regional directorates.
+The chart below illustrates the hierarchical structure of the company, from
+the General Management down to the regional directorates present in all
+wilayas.
+
+% -- Figure 1.2 --
+\begin{figure}[h!]
+  \centering
+  \includegraphics[width=\textwidth]{orgchart.png}
+  \caption{Organizational Chart of Algeria Telecom}
+  \label{fig:orgchart}
+\end{figure}
+
+The central directorates handle strategic and functional management: the
+Technical Directorate oversees network infrastructure and maintenance; the
+Commercial Directorate manages sales agencies and marketing; the Information
+Systems Directorate drives digital transformation; the Human Resources
+Directorate handles training and personnel management; and the Financial
+Directorate ensures budget and accounting control. Regional directorates
+ensure operational presence at the local level across all wilayas of Algeria.
+
+% -------------------------------------------------------
+\section{Project Description}
+% -------------------------------------------------------
+
+\subsection{General Context}
+
+As part of our internship at Algeria Telecom, we were assigned a project in
+the field of Natural Language Processing (NLP). This project addresses a
+linguistic challenge specific to the Algerian context: daily communication in
+Algeria relies heavily on Darija (the Algerian dialect), a blend of dialectal
+Arabic, Berber, French, and Spanish that lacks standardization and poses
+significant difficulties for automatic language processing systems.
+
+\subsection{Problem Statement}
+
+Algérie Télécom, as the national telecommunications operator, manages
+thousands of customer interactions daily through various channels including
+social media, call centers, email, and commercial agencies. These interactions
+represent a valuable source of information for understanding customer needs,
+measuring satisfaction, and improving service quality.
+
+However, the vast majority of these messages are written in the Algerian
+dialect (Darija), a linguistically complex variety that naturally blends
+Arabic, French, Berber, and sometimes other languages within a single
+sentence. Currently, Algérie Télécom lacks automated tools capable of
+processing and understanding this dialectal content. This linguistic gap
+creates several operational challenges:
+
+\begin{itemize}
+  \item \textbf{Lost insights}: Millions of customer comments, complaints,
+        and feedback expressed in Darija remain unexploited in company
+        databases, making it impossible to extract trends, insights, or
+        reliable satisfaction metrics at scale.
+  \item \textbf{Inefficient processing}: Without automatic understanding,
+        customer requests cannot be intelligently routed to the appropriate
+        services (technical, commercial, billing), leading to slower response
+        times and degraded customer experience.
+  \item \textbf{Limited reactivity}: Decision-makers at Algérie Télécom lack
+        real-time visibility into customer concerns. For example, identifying a
+        surge of complaints about fiber optic services in a specific wilaya
+        becomes extremely difficult when these complaints are buried in
+        unstructured dialectal text.
+  \item \textbf{Missed opportunities}: The rich data contained in customer
+        communications, which could drive service improvements and strategic
+        decisions, remains trapped in an unreadable format.
+\end{itemize}
+
+\subsection{Project Objective}
+
+The primary objective of this research is to address these challenges by
+developing a neural machine translation system capable of automatically
+translating Algerian Darija into French and English. This solution will enable
+Algérie Télécom to:
+
+\begin{itemize}
+  \item \textbf{Understand customer voice}: Automatically process and analyze
+        thousands of daily customer messages in real time, extracting valuable
+        insights about satisfaction levels and emerging issues.
+  \item \textbf{Improve operational efficiency}: Enable intelligent routing of
+        customer requests based on their content, reducing manual intervention
+        and response times.
+  \item \textbf{Drive data-informed decisions}: Provide management with
+        structured, analyzable data from previously inaccessible customer
+        feedback, supporting better strategic choices and service quality
+        improvements.
+  \item \textbf{Enhance customer experience}: Respond more quickly and
+        accurately to customer needs by understanding their concerns regardless
+        of the language they choose to express them in.
+\end{itemize}
+
+By building this translation system, the project aims to transform a massive
+volume of raw, unstructured dialectal text into a strategic asset for Algérie
+Télécom, ultimately contributing to better service delivery and customer
+satisfaction.
+
+% -------------------------------------------------------
+\section*{Conclusion}
+\addcontentsline{toc}{section}{Conclusion}
+% -------------------------------------------------------
+
+This first chapter has allowed us to present the host organization, Algeria
+Telecom, the national leader in telecommunications, as well as the context
+and objectives of the project entrusted to us. The organizational chart
+clearly illustrates the structured management model that drives the company's
+operations nationally and regionally. The design of a neural machine
+translation system from Darija into French and English represents a
+stimulating technological challenge, rooted in the linguistic and social
+reality of Algeria. The following chapters will detail the state of the art,
+the methodology adopted, and the results obtained.
+
+\end{document}
