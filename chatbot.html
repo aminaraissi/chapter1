@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Darija Traduction · Menu choix photo/PDF</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+      background: #eef2f5;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .chat-app {
+      width: 100%;
+      max-width: 950px;
+      height: 95vh;
+      background: white;
+      border-radius: 32px;
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.15);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      margin: 16px;
+    }
+
+    .chat-header {
+      background: white;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .title-section h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #0b2b44, #1e6f9f);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .title-section p {
+      font-size: 0.75rem;
+      color: #4a5b6e;
+      margin-top: 4px;
+    }
+
+    .lang-selector {
+      display: flex;
+      gap: 10px;
+      background: #f0f2f5;
+      padding: 5px;
+      border-radius: 40px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 22px;
+      border-radius: 32px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      color: #2c3e4e;
+    }
+
+    .lang-btn.active {
+      background: white;
+      color: #0f2b3b;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .settings-btn {
+      background: #f0f2f5;
+      border: none;
+      font-size: 1.2rem;
+      width: 38px;
+      height: 38px;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .settings-panel {
+      position: absolute;
+      right: 20px;
+      top: 70px;
+      width: 300px;
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+      padding: 18px;
+      z-index: 100;
+      border: 1px solid #e0e7ef;
+      display: none;
+    }
+    .settings-panel.open { display: block; }
+    .settings-panel label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #1e2a3a;
+      display: block;
+      margin-top: 12px;
+      margin-bottom: 6px;
+    }
+    .settings-panel input {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 16px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.85rem;
+    }
+    .api-status {
+      font-size: 0.7rem;
+      margin-top: 12px;
+      color: #2c7a4d;
+      background: #e6f4ea;
+      padding: 8px;
+      border-radius: 14px;
+    }
+    .demo-badge {
+      margin-top: 14px;
+      padding: 6px 0;
+      font-size: 0.7rem;
+      color: #5b6e8c;
+      border-top: 1px solid #e2edf2;
+    }
+
+    .messages-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      background: #ffffff;
+    }
+    .message {
+      display: flex;
+      max-width: 82%;
+      animation: appear 0.2s ease;
+    }
+    @keyframes appear { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .user-message { align-self: flex-end; justify-content: flex-end; }
+    .assistant-message { align-self: flex-start; }
+    .bubble {
+      padding: 12px 18px;
+      border-radius: 26px;
+      line-height: 1.45;
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+    .user-message .bubble {
+      background: #0d2c3b;
+      color: white;
+      border-bottom-right-radius: 6px;
+    }
+    .assistant-message .bubble {
+      background: #f0f4f9;
+      color: #1a2c3c;
+      border-bottom-left-radius: 6px;
+    }
+    .attachment-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .attach-preview {
+      background: rgba(0,0,0,0.05);
+      border-radius: 16px;
+      padding: 8px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.7rem;
+    }
+    .user-message .attach-preview { background: rgba(255,255,255,0.18); }
+    .attach-preview img { width: 36px; height: 36px; object-fit: cover; border-radius: 8px; }
+    .loading {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      padding: 10px 16px;
+    }
+    .dot-pulse {
+      width: 8px; height: 8px; background: #8f9bb3; border-radius: 50%;
+      animation: pulse 1.4s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 0.3; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1); } }
+
+    .input-area {
+      border-top: 1px solid #e2edf2;
+      padding: 16px 20px 22px;
+      background: white;
+    }
+    .selected-files {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+      background: #fafcff;
+      border-radius: 20px;
+      padding: 8px 12px;
+    }
+    .file-badge {
+      background: #eef2ff;
+      border-radius: 40px;
+      padding: 5px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+    }
+    .file-badge button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .input-wrapper {
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+      background: #ffffff;
+      border: 1px solid #cfdfed;
+      border-radius: 36px;
+      padding: 6px 16px;
+      transition: 0.2s;
+      position: relative;
+    }
+    .input-wrapper:focus-within {
+      border-color: #2c7da0;
+      box-shadow: 0 0 0 3px rgba(44,125,160,0.2);
+    }
+    textarea {
+      flex: 1;
+      border: none;
+      resize: none;
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 12px 0;
+      max-height: 110px;
+      background: transparent;
+      outline: none;
+    }
+    .attach-unique {
+      background: #eef2fa;
+      border: none;
+      font-size: 1.35rem;
+      width: 42px;
+      height: 42px;
+      border-radius: 30px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.2s;
+      position: relative;
+    }
+    .attach-unique:hover { background: #dfe6f0; }
+
+    /* menu contextuel personnalisé */
+    .attach-menu {
+      position: absolute;
+      bottom: 55px;
+      left: 10px;
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.2);
+      padding: 8px 0;
+      width: 150px;
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      border: 1px solid #e9eef3;
+    }
+    .attach-menu button {
+      background: none;
+      border: none;
+      padding: 10px 16px;
+      text-align: left;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: 0.1s;
+    }
+    .attach-menu button:hover {
+      background: #f0f4f9;
+    }
+    .send-btn {
+      background: #0d2c3b;
+      border: none;
+      color: white;
+      width: 42px;
+      height: 42px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 1.2rem;
+    }
+    .send-btn:disabled { background: #b9cfdf; cursor: not-allowed; }
+    .clear-chat {
+      background: transparent;
+      border: none;
+      font-size: 0.7rem;
+      color: #6f8eaa;
+      margin-top: 14px;
+      cursor: pointer;
+    }
+    footer {
+      text-align: center;
+      font-size: 0.65rem;
+      margin-top: 12px;
+      color: #8fa3b5;
+    }
+    .error-bubble { background: #fee2e2; color: #a1220a; }
+  </style>
+</head>
+<body>
+<div class="chat-app">
+  <div class="chat-header">
+    <div class="title-section">
+      <h1>🗣️ Darija ↔ Traduction</h1>
+      <p>Modèle Helsinki · un seul bouton avec choix Photo / PDF</p>
+    </div>
+    <div style="display: flex; gap: 12px; align-items: center;">
+      <div class="lang-selector">
+        <button class="lang-btn" data-lang="fr">🇫🇷 Français</button>
+        <button class="lang-btn" data-lang="en">🇬🇧 English</button>
+      </div>
+      <button class="settings-btn" id="settingsBtn">⚙️</button>
+    </div>
+  </div>
+
+  <div class="settings-panel" id="settingsPanel">
+    <label>🔗 URL de votre backend (modèle Helsinki)</label>
+    <input type="text" id="apiEndpoint" placeholder="http://localhost:8000/translate" value="http://localhost:8000/translate">
+    <div class="api-status" id="apiStatusInfo">
+      ⚡ Entrez l’URL de votre API Python
+    </div>
+    <div class="demo-badge">
+      💡 Votre backend doit accepter POST { "text": "...", "target_lang": "fr/en" }<br>
+      → retour: { "translation": "..." }
+    </div>
+  </div>
+
+  <div class="messages-container" id="messagesContainer">
+    <div class="message assistant-message">
+      <div class="bubble">
+        🌟 Bonjour ! Écrivez une phrase en Darija. <br>
+        ➕ Cliquez sur le bouton <strong>📎</strong> : un menu vous propose <strong>Photo</strong> ou <strong>PDF</strong>.<br>
+        Configurez votre backend via ⚙️.
+      </div>
+    </div>
+  </div>
+
+  <div class="input-area">
+    <div id="selectedFilesContainer" class="selected-files" style="display: none;"></div>
+    <div class="input-wrapper" id="inputWrapper">
+      <div style="position: relative;">
+        <button class="attach-unique" id="uniqueAttachBtn">📎</button>
+        <div id="attachMenu" class="attach-menu">
+          <button id="choosePhotoBtn">🖼️ Photo</button>
+          <button id="choosePdfBtn">📄 PDF</button>
+        </div>
+      </div>
+      <textarea rows="1" id="messageInput" placeholder="Écrivez votre Darija ici... (مزيان، شكرا، سلام)"></textarea>
+      <button class="send-btn" id="sendBtn">➤</button>
+    </div>
+    <div style="display: flex; justify-content: space-between; margin-top: 10px;">
+      <button class="clear-chat" id="clearChatBtn">🗑️ Effacer la conversation</button>
+      <span style="font-size: 0.7rem; color:#a0bbd0;">Darija → Français / English</span>
+    </div>
+    <footer>📂 Un bouton unique ➜ menu déroulant pour choisir photo ou PDF</footer>
+  </div>
+</div>
+
+<script>
+  // ---------- GLOBAL STATE ----------
+  let currentTargetLang = "fr";
+  let isLoading = false;
+  let apiUrl = "http://localhost:8000/translate";
+  let pendingAttachments = [];          // [{ file, name, dataURL, isImage }]
+
+  // DOM elements
+  const messagesContainer = document.getElementById("messagesContainer");
+  const messageInput = document.getElementById("messageInput");
+  const sendBtn = document.getElementById("sendBtn");
+  const clearChatBtn = document.getElementById("clearChatBtn");
+  const langBtns = document.querySelectorAll(".lang-btn");
+  const settingsBtn = document.getElementById("settingsBtn");
+  const settingsPanel = document.getElementById("settingsPanel");
+  const apiEndpointInput = document.getElementById("apiEndpoint");
+  const apiStatusInfo = document.getElementById("apiStatusInfo");
+  const selectedFilesDiv = document.getElementById("selectedFilesContainer");
+  const uniqueAttachBtn = document.getElementById("uniqueAttachBtn");
+  const attachMenu = document.getElementById("attachMenu");
+  const choosePhotoBtn = document.getElementById("choosePhotoBtn");
+  const choosePdfBtn = document.getElementById("choosePdfBtn");
+
+  // Helper: update active language UI
+  function updateLangUI() {
+    langBtns.forEach(btn => {
+      const lang = btn.getAttribute("data-lang");
+      if (lang === currentTargetLang) btn.classList.add("active");
+      else btn.classList.remove("active");
+    });
+  }
+
+  function scrollToBottom() {
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+  }
+
+  function addMessage(type, textContent, attachments = [], isError = false) {
+    const messageDiv = document.createElement("div");
+    messageDiv.className = `message ${type === 'user' ? 'user-message' : 'assistant-message'}`;
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    if (isError && type === 'assistant') bubble.classList.add("error-bubble");
+    
+    if (textContent) {
+      const textSpan = document.createElement("div");
+      textSpan.innerHTML = textContent.replace(/\n/g, '<br>');
+      bubble.appendChild(textSpan);
+    }
+    
+    if (attachments.length > 0) {
+      const attachContainer = document.createElement("div");
+      attachContainer.className = "attachment-row";
+      attachments.forEach(att => {
+        const preview = document.createElement("div");
+        preview.className = "attach-preview";
+        if (att.isImage && att.dataURL) {
+          const img = document.createElement("img");
+          img.src = att.dataURL;
+          img.alt = att.name;
+          preview.appendChild(img);
+        } else {
+          const iconSpan = document.createElement("span");
+          iconSpan.textContent = "📄";
+          iconSpan.style.fontSize = "1.3rem";
+          preview.appendChild(iconSpan);
+        }
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = att.name.length > 28 ? att.name.slice(0, 25) + "..." : att.name;
+        preview.appendChild(nameSpan);
+        attachContainer.appendChild(preview);
+      });
+      bubble.appendChild(attachContainer);
+    }
+    messageDiv.appendChild(bubble);
+    messagesContainer.appendChild(messageDiv);
+    scrollToBottom();
+  }
+
+  let loadingIndicator = null;
+  function showTyping() {
+    if (loadingIndicator) removeTyping();
+    const loaderDiv = document.createElement("div");
+    loaderDiv.className = "message assistant-message";
+    loaderDiv.id = "typingLoader";
+    loaderDiv.innerHTML = `<div class="bubble loading"><span class="dot-pulse"></span><span class="dot-pulse"></span><span class="dot-pulse"></span><span style="margin-left: 8px;">traduction en cours...</span></div>`;
+    messagesContainer.appendChild(loaderDiv);
+    scrollToBottom();
+    loadingIndicator = loaderDiv;
+  }
+  function removeTyping() {
+    if (loadingIndicator && loadingIndicator.parentNode) loadingIndicator.remove();
+    loadingIndicator = null;
+  }
+
+  async function callTranslationAPI(darijaText, targetLang) {
+    const endpoint = apiUrl.trim() || "http://localhost:8000/translate";
+    const payload = { text: darijaText, target_lang: targetLang };
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`HTTP ${response.status}: ${errorText.slice(0, 80)}`);
+    }
+    const data = await response.json();
+    if (data.translation) return data.translation;
+    if (data.translated_text) return data.translated_text;
+    throw new Error("Réponse API invalide : champ 'translation' manquant");
+  }
+
+  async function sendMessage() {
+    if (isLoading) return;
+    const rawText = messageInput.value.trim();
+    if (rawText === "" && pendingAttachments.length === 0) {
+      messageInput.style.border = "1px solid #ef9a9a";
+      setTimeout(() => messageInput.style.border = "", 800);
+      return;
+    }
+
+    const currentAttachments = [...pendingAttachments];
+    const userText = rawText || (currentAttachments.length ? "(pièce jointe)" : "");
+
+    addMessage("user", userText, currentAttachments);
+
+    messageInput.value = "";
+    messageInput.style.height = "auto";
+    clearPendingAttachmentsUI();
+
+    if (rawText === "") return;
+
+    isLoading = true;
+    sendBtn.disabled = true;
+    showTyping();
+
+    try {
+      const translation = await callTranslationAPI(rawText, currentTargetLang);
+      removeTyping();
+      const langLabel = currentTargetLang === "fr" ? "🇫🇷 Français" : "🇬🇧 English";
+      addMessage("assistant", `<strong>✨ Traduction (${langLabel}) :</strong><br>${escapeHtml(translation)}`, []);
+    } catch (err) {
+      removeTyping();
+      let errorMsg = `Erreur API : ${err.message}`;
+      if (!apiUrl || apiUrl === "http://localhost:8000/translate") {
+        errorMsg += "<br>🔧 Vérifiez l’URL dans ⚙️ ou lancez votre backend Python.";
+      }
+      addMessage("assistant", `❌ ${errorMsg}`, [], true);
+    } finally {
+      isLoading = false;
+      sendBtn.disabled = false;
+      messageInput.focus();
+    }
+  }
+
+  function escapeHtml(str) {
+    if (!str) return "";
+    return str.replace(/[&<>]/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      return m;
+    });
+  }
+
+  // --- Menu avec choix Photo ou PDF ---
+  function openAttachMenu() {
+    attachMenu.style.display = "flex";
+  }
+  function closeAttachMenu() {
+    attachMenu.style.display = "none";
+  }
+  function triggerFileSelect(acceptType) {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = acceptType;
+    input.onchange = (e) => {
+      const file = e.target.files[0];
+      if (file) handleFile(file);
+      closeAttachMenu();
+    };
+    input.click();
+  }
+
+  function handleFile(file) {
+    const isImage = file.type.startsWith("image/");
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      pendingAttachments.push({
+        file: file,
+        name: file.name,
+        dataURL: ev.target.result,
+        isImage: isImage
+      });
+      refreshAttachmentsPreview();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function refreshAttachmentsPreview() {
+    if (pendingAttachments.length === 0) {
+      selectedFilesDiv.style.display = "none";
+      selectedFilesDiv.innerHTML = "";
+      return;
+    }
+    selectedFilesDiv.style.display = "flex";
+    selectedFilesDiv.innerHTML = "";
+    pendingAttachments.forEach((att, idx) => {
+      const badge = document.createElement("div");
+      badge.className = "file-badge";
+      if (att.isImage && att.dataURL) {
+        const thumb = document.createElement("img");
+        thumb.src = att.dataURL;
+        thumb.style.width = "24px";
+        thumb.style.height = "24px";
+        thumb.style.borderRadius = "6px";
+        thumb.style.objectFit = "cover";
+        badge.appendChild(thumb);
+      } else {
+        const icon = document.createElement("span");
+        icon.textContent = "📄";
+        badge.appendChild(icon);
+      }
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = att.name.length > 30 ? att.name.slice(0, 27)+"..." : att.name;
+      badge.appendChild(nameSpan);
+      const removeBtn = document.createElement("button");
+      removeBtn.textContent = "✖";
+      removeBtn.onclick = (e) => {
+        e.stopPropagation();
+        pendingAttachments.splice(idx, 1);
+        refreshAttachmentsPreview();
+      };
+      badge.appendChild(removeBtn);
+      selectedFilesDiv.appendChild(badge);
+    });
+  }
+
+  function clearPendingAttachmentsUI() {
+    pendingAttachments = [];
+    refreshAttachmentsPreview();
+  }
+
+  function clearConversation() {
+    messagesContainer.innerHTML = '';
+    const welcome = document.createElement("div");
+    welcome.className = "message assistant-message";
+    welcome.innerHTML = `<div class="bubble">🧹 Conversation réinitialisée. Envoyez du Darija (avec ou sans fichiers).</div>`;
+    messagesContainer.appendChild(welcome);
+    scrollToBottom();
+  }
+
+  // Backend settings
+  function loadBackendSettings() {
+    const saved = localStorage.getItem("darija_backend_url");
+    if (saved) {
+      apiUrl = saved;
+      apiEndpointInput.value = saved;
+      apiStatusInfo.innerText = `✅ Backend configuré : ${apiUrl}`;
+    } else {
+      apiUrl = apiEndpointInput.value.trim() || "http://localhost:8000/translate";
+      apiStatusInfo.innerText = `⚙️ URL par défaut : ${apiUrl}`;
+    }
+  }
+  function saveBackendSettings() {
+    let newUrl = apiEndpointInput.value.trim();
+    if (newUrl === "") newUrl = "http://localhost:8000/translate";
+    apiUrl = newUrl;
+    localStorage.setItem("darija_backend_url", apiUrl);
+    apiStatusInfo.innerText = `✅ Backend mis à jour : ${apiUrl}`;
+    setTimeout(() => {
+      if (apiStatusInfo) apiStatusInfo.innerText = `🔗 Actif : ${apiUrl}`;
+    }, 2000);
+  }
+
+  function loadLangPreference() {
+    const savedLang = localStorage.getItem("darija_target_lang");
+    if (savedLang === "fr" || savedLang === "en") currentTargetLang = savedLang;
+    updateLangUI();
+  }
+  function saveLangPreference() {
+    localStorage.setItem("darija_target_lang", currentTargetLang);
+  }
+
+  function setTargetLanguage(lang) {
+    if (lang === "fr" || lang === "en") {
+      currentTargetLang = lang;
+      updateLangUI();
+      saveLangPreference();
+      const notif = document.createElement("div");
+      notif.innerText = `🌐 Langue cible : ${lang === "fr" ? "Français" : "Anglais"}`;
+      notif.style.cssText = "position:fixed; bottom:90px; left:50%; transform:translateX(-50%); background:#0d2c3b; color:white; padding:5px 14px; border-radius:40px; font-size:0.75rem; z-index:999;";
+      document.body.appendChild(notif);
+      setTimeout(() => notif.remove(), 1200);
+    }
+  }
+
+  function autoResize() {
+    messageInput.style.height = "auto";
+    messageInput.style.height = Math.min(110, messageInput.scrollHeight) + "px";
+  }
+
+  // --- Event Listeners ---
+  uniqueAttachBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (attachMenu.style.display === "flex") closeAttachMenu();
+    else openAttachMenu();
+  });
+  choosePhotoBtn.addEventListener("click", () => triggerFileSelect("image/*"));
+  choosePdfBtn.addEventListener("click", () => triggerFileSelect("application/pdf"));
+  document.addEventListener("click", (e) => {
+    if (!attachMenu.contains(e.target) && e.target !== uniqueAttachBtn) {
+      closeAttachMenu();
+    }
+  });
+
+  sendBtn.addEventListener("click", sendMessage);
+  messageInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+  messageInput.addEventListener("input", autoResize);
+  clearChatBtn.addEventListener("click", clearConversation);
+  
+  langBtns.forEach(btn => {
+    btn.addEventListener("click", () => setTargetLanguage(btn.getAttribute("data-lang")));
+  });
+  
+  settingsBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    settingsPanel.classList.toggle("open");
+  });
+  document.addEventListener("click", (e) => {
+    if (!settingsPanel.contains(e.target) && e.target !== settingsBtn) settingsPanel.classList.remove("open");
+  });
+  apiEndpointInput.addEventListener("change", saveBackendSettings);
+  
+  // initialisation
+  loadBackendSettings();
+  loadLangPreference();
+  updateLangUI();
+  messageInput.focus();
+</script>
+</body>
+</html>
